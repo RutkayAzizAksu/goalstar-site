@@ -1,0 +1,27 @@
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir _site && cp *.html *.css *.png *.jpg _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          name: site-${{ matrix.os }}
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: site-${{ matrix.os }}
